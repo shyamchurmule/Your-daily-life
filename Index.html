@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shyam Schedule</title>
+    <style>
+        /* CSS Variables for easy theme switching */
+        :root {
+            --bg-color: #f4f7f6;
+            --container-bg: white;
+            --text-color: #333;
+            --heading-color: #2c3e50;
+            --input-bg: #fff;
+            --input-border: #ddd;
+            --task-bg: #fdfdfd;
+            --task-border: #eee;
+            --shadow-color: rgba(0,0,0,0.05);
+        }
+
+        /* Dark Mode Variables */
+        body.dark-mode {
+            --bg-color: #121212;
+            --container-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --heading-color: #ffffff;
+            --input-bg: #2d2d2d;
+            --input-border: #444;
+            --task-bg: #252525;
+            --task-border: #333;
+            --shadow-color: rgba(0,0,0,0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            background: var(--container-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px var(--shadow-color);
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+            transition: background-color 0.3s;
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: var(--heading-color);
+            font-size: 1.8rem;
+        }
+
+        .theme-btn {
+            background: none;
+            border: 1px solid var(--input-border);
+            color: var(--text-color);
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .theme-btn:hover {
+            background-color: var(--task-border);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        input[type="time"], input[type="text"] {
+            padding: 12px;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            border: 1px solid var(--input-border);
+            border-radius: 6px;
+            font-size: 1rem;
+            color-scheme: light dark;
+        }
+
+        input[type="text"] {
+            flex-grow: 1;
+        }
+
+        .add-btn {
+            padding: 12px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .add-btn:hover {
+            background-color: #2980b9;
+        }
+
+        ul {
+            list-style-type: none;
+        }
+
+        li {
+            background: var(--task-bg);
+            border: 1px solid var(--task-border);
+            margin-bottom: 10px;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px var(--shadow-color);
+            animation: fadeIn 0.3s ease-in-out;
+            transition: opacity 0.3s, background-color 0.3s;
+        }
+
+        /* Styles for completed tasks */
+        li.completed {
+            opacity: 0.6;
+        }
+        
+        li.completed .task {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .task-info {
+            display: flex;
+            align-items: center;
+            flex-grow: 1;
+        }
+
+        .checkbox {
+            margin-right: 15px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #3498db;
+        }
+
+        .time {
+            font-weight: 600;
+            color: #3498db;
+            margin-right: 15px;
+            min-width: 60px;
+        }
+
+        .task {
+            transition: color 0.3s;
+            word-break: break-word;
+            padding-right: 15px;
+        }
+
+        .delete-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header-section">
+            <h1>Shyam Schedule</h1>
+            <button class="theme-btn" id="themeToggle" onclick="toggleTheme()">🌙 Dark</button>
+        </div>
+        
+        <div class="input-group">
+            <input type="time" id="timeInput" required>
+            <input type="text" id="taskInput" placeholder="What needs to be done?" required>
+            <button class="add-btn" onclick="addTask()">Add</button>
+        </div>
+
+        <ul id="scheduleList">
+            </ul>
+    </div>
+
+    <script>
+        // Load tasks and theme automatically when the page opens
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTheme();
+            loadTasks();
+        });
+
+        // --- THEME LOGIC ---
+        function loadTheme() {
+            const isDarkMode = JSON.parse(localStorage.getItem('darkMode'));
+            if (isDarkMode) {
+                document.body.classList.add('dark-mode');
+                document.getElementById('themeToggle').innerText = '☀️ Light';
+            }
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            body.classList.toggle('dark-mode');
+            
+            const isDarkMode = body.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDarkMode);
+            
+            document.getElementById('themeToggle').innerText = isDarkMode ? '☀️ Light' : '🌙 Dark';
+        }
+
+        // --- TASK LOGIC ---
+        function loadTasks() {
+            const savedTasks = JSON.parse(localStorage.getItem('dailyTasks')) || [];
+            const list = document.getElementById('scheduleList');
+            list.innerHTML = ''; 
+            
+            savedTasks.forEach((task, index) => {
+                createTaskElement(task.time, task.text, task.completed, index);
+            });
+        }
+
+        function createTaskElement(time, text, isCompleted, index) {
+            const list = document.getElementById('scheduleList');
+            const li = document.createElement('li');
+            
+            // Add 'completed' class if the task is checked off
+            if (isCompleted) {
+                li.classList.add('completed');
+            }
+
+            li.innerHTML = `
+                <div class="task-info">
+                    <input type="checkbox" class="checkbox" ${isCompleted ? 'checked' : ''} onchange="toggleTaskStatus(${index})">
+                    <span class="time">${time}</span>
+                    <span class="task">${text}</span>
+                </div>
+                <button class="delete-btn" onclick="deleteTask(${index})">✕</button>
+            `;
+
+            list.appendChild(li);
+        }
+
+        function addTask() {
+            const timeInput = document.getElementById('timeInput');
+            const taskInput = document.getElementById('taskInput');
+            
+            const time = timeInput.value;
+            const text = taskInput.value;
+
+            if (time === '' || text.trim() === '') {
+                alert('Please enter both a time and a task.');
+                return;
+            }
+
+            const savedTasks = JSON.parse(localStorage.getItem('dailyTasks')) || [];
+            
+            // Add the new task with a 'completed' status of false
+            savedTasks.push({ time: time, text: text, completed: false });
+            
+            // Sort tasks chronologically
+            savedTasks.sort((a, b) => a.time.localeCompare(b.time));
+            
+            localStorage.setItem('dailyTasks', JSON.stringify(savedTasks));
+
+            timeInput.value = '';
+            taskInput.value = '';
+            loadTasks();
+        }
+
+        function toggleTaskStatus(index) {
+            const savedTasks = JSON.parse(localStorage.getItem('dailyTasks')) || [];
+            // Flip the completed status between true and false
+            savedTasks[index].completed = !savedTasks[index].completed;
+            localStorage.setItem('dailyTasks', JSON.stringify(savedTasks));
+            loadTasks();
+        }
+
+        function deleteTask(index) {
+            const savedTasks = JSON.parse(localStorage.getItem('dailyTasks')) || [];
+            savedTasks.splice(index, 1);
+            localStorage.setItem('dailyTasks', JSON.stringify(savedTasks));
+            loadTasks();
+        }
+
+        // Allow pressing "Enter" to add a task
+        document.getElementById("taskInput").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                addTask();
+            }
+        });
+    </script>
+
+</body>
+</html>
